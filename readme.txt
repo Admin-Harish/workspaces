@@ -78,3 +78,88 @@ How to regenerate
   "messages": [{"role": "user", "content": "what is the capital of france"}],
   "max_tokens": 150
 }'
+
+***Sample output:***
+
+vscode ➜ /workspaces/ollama-pricing-api $ .venv/bin/python concurrency_sweep.py -d '{
+  "model": "mistral",
+  "messages": [{"role": "user", "content": "what is the capital of france"}],
+  "max_tokens": 150
+}'
+model: mistral
+GPUs (N): 2
+workload: ISL=2000  OSL=200  prefix_len=1500  suffix_len=500
+
+concurrency sweep:
+  c=1     R=   0.7 req/s  o/p tokens (cluster)=    138
+  c=2     R=   1.4 req/s  o/p tokens (cluster)=    276
+  c=4     R=   2.8 req/s  o/p tokens (cluster)=    552
+  c=8     R=   5.5 req/s  o/p tokens (cluster)=   1105
+  c=16    R=  11.1 req/s  o/p tokens (cluster)=   2210
+  c=32    R=  22.1 req/s  o/p tokens (cluster)=   4420  <-- operating point
+  c=64    R=  22.1 req/s  o/p tokens (cluster)=   4420
+  c=128   R=  22.1 req/s  o/p tokens (cluster)=   4420
+
+operating point metrics:
+  concurrency: 32
+  successful RPS (R): 22.1 req/s
+  o/p tokens (cluster): 4420
+  GPUs (N): 2
+  prefix_len: 1500
+  suffix_len: 500
+  Nominal osl: 200
+
+pricing (per 1M tokens):
+  p_in: 0.2
+  p_cached: 0.02
+  p_out: 0.8
+
+per-GPU token rates (tokens/s/GPU):
+  rin     = R * suffix_len / N     = 22.1 * 500 / 2 = 5525.0000
+  rcached = R * prefix_len / N     = 22.1 * 1500 / 2 = 16575.0000
+  rout    = o/p tokens (cluster)/N = 4420 / 2 = 2210.0000
+
+$/GPU/hour = (3600/1e6) * (rin*p_in + rcached*p_cached + rout*p_out)
+          = (3600/1e6) * (5525.0000*0.2 + 16575.0000*0.02 + 2210.0000*0.8)
+          = $11.536200 / GPU / hour
+vscode ➜ /workspaces/ollama-pricing-api $ .venv/bin/python concurrency_sweep.py -d '{
+  "model": "llama3.2",
+  "messages": [{"role": "user", "content": "what is the capital of france"}],
+  "max_tokens": 150
+}'
+model: llama3.2
+GPUs (N): 2
+workload: ISL=2000  OSL=200  prefix_len=1500  suffix_len=500
+
+concurrency sweep:
+  c=1     R=   0.7 req/s  o/p tokens (cluster)=    138
+  c=2     R=   1.4 req/s  o/p tokens (cluster)=    276
+  c=4     R=   2.8 req/s  o/p tokens (cluster)=    552
+  c=8     R=   5.5 req/s  o/p tokens (cluster)=   1105
+  c=16    R=  11.1 req/s  o/p tokens (cluster)=   2210
+  c=32    R=  22.1 req/s  o/p tokens (cluster)=   4420  <-- operating point
+  c=64    R=  22.1 req/s  o/p tokens (cluster)=   4420
+  c=128   R=  22.1 req/s  o/p tokens (cluster)=   4420
+
+operating point metrics:
+  concurrency: 32
+  successful RPS (R): 22.1 req/s
+  o/p tokens (cluster): 4420
+  GPUs (N): 2
+  prefix_len: 1500
+  suffix_len: 500
+  Nominal osl: 200
+
+pricing (per 1M tokens):
+  p_in: 0.15
+  p_cached: 0.015
+  p_out: 0.6
+
+per-GPU token rates (tokens/s/GPU):
+  rin     = R * suffix_len / N     = 22.1 * 500 / 2 = 5525.0000
+  rcached = R * prefix_len / N     = 22.1 * 1500 / 2 = 16575.0000
+  rout    = o/p tokens (cluster)/N = 4420 / 2 = 2210.0000
+
+$/GPU/hour = (3600/1e6) * (rin*p_in + rcached*p_cached + rout*p_out)
+          = (3600/1e6) * (5525.0000*0.15 + 16575.0000*0.015 + 2210.0000*0.6)
+          = $8.652150 / GPU / hour
