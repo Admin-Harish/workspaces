@@ -71,3 +71,10 @@ How to regenerate
   Pricing endpoint:
     GET /v1/pricing/models/{model_id}
     GET /v1/pricing/models
+
+------ Test URL ------
+.venv/bin/python concurrency_sweep.py -d '{
+  "model": "llama3.2",
+  "messages": [{"role": "user", "content": "what is the capital of france"}],
+  "max_tokens": 150
+}'
